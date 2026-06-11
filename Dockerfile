@@ -1,6 +1,10 @@
 FROM php:8.2-apache
 
-# ติดตั้ง dependencies ที่จำเป็นสำหรับ Laravel
+# 1. ติดตั้ง Node.js (เพื่อใช้รัน npm)
+RUN curl -sL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
+
+# 2. ติดตั้ง dependencies ที่จำเป็นสำหรับ PHP
 RUN apt-get update && apt-get install -y \
     libpq-dev \
     git \
@@ -10,14 +14,12 @@ RUN apt-get update && apt-get install -y \
 # ติดตั้ง Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# ตั้งค่า Working Directory
 WORKDIR /var/www/html
-
-# คัดลอกไฟล์ทั้งหมด
 COPY . .
 
-# รัน composer install เพื่อสร้างโฟลเดอร์ vendor
+# 3. รันการติดตั้งโปรแกรมทั้งหมด
 RUN composer install --no-dev --optimize-autoloader
+RUN npm install && npm run build
 
 # ตั้งค่า Permission
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache

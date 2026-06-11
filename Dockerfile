@@ -14,12 +14,15 @@ RUN apt-get update && apt-get install -y \
 # ติดตั้ง Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+# ... (ส่วนบนเหมือนเดิม)
 WORKDIR /var/www/html
 COPY . .
 
-# 3. รันการติดตั้งโปรแกรมทั้งหมด
+# ติดตั้ง Composer และ NPM ให้สะอาด
 RUN composer install --no-dev --optimize-autoloader
-RUN npm install && npm run build
+RUN npm ci && npm run build
+
+# ... (ส่วนล่างเหมือนเดิม)
 
 # ตั้งค่า Permission
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
@@ -27,3 +30,4 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 # ตั้งค่า Apache
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
+

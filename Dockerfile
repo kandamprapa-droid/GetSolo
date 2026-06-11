@@ -23,6 +23,7 @@ RUN composer install --no-dev --optimize-autoloader
 RUN npm ci && npm run build
 
 # ... (ส่วนล่างเหมือนเดิม)
+RUN php artisan migrate --force
 
 # ตั้งค่า Permission
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
